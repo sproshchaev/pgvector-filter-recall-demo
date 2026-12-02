@@ -1,0 +1,20 @@
+name: Check
+
+on: [push]
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./run.sh
+      - name: Reject a corrupted measurement
+        run: |
+          python3 -c 'import json, pathlib; p = pathlib.Path("results/measurements.json"); data = json.loads(p.read_text()); data["rows"][0]["returned"] += 1; p.with_name("invalid.json").write_text(json.dumps(data))'
+          if python3 verify.py results/invalid.json; then
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: measurements
+          path: results/measurements.json

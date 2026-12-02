@@ -1,0 +1,53 @@
+# pgvector-filter-recall-demo
+
+[![Check](https://github.com/sproshchaev/pgvector-filter-recall-demo/actions/workflows/check.yml/badge.svg)](https://github.com/sproshchaev/pgvector-filter-recall-demo/actions/workflows/check.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+**Сергей Прощаев**
+
+[![Website](https://img.shields.io/badge/prosoft.pages.dev-blue?logo=googlechrome&logoColor=white)](https://prosoft.pages.dev)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-sproshchaev-0A66C2)](https://www.linkedin.com/in/sproshchaev/)
+[![Habr](https://img.shields.io/badge/Habr-sproshchaev-65A3BE?logo=habr&logoColor=white)](https://habr.com/ru/users/sproshchaev/)
+
+---
+
+## 1. Что это
+
+Стенд сравнивает точный векторный поиск и HNSW с фильтрами разной селективности в pgvector. Эксперимент для [статьи на Хабре](https://habr.com/ru/companies/otus/articles/1114344/).
+
+## 2. Что внутри
+
+- `schema.sql` создает синтетический набор документов и индекс HNSW.
+- `experiment.py` выполняет запросы и сохраняет результаты с планами.
+- `verify.py` проверяет расчет метрик и контрольные сценарии.
+
+## 3. Требования
+
+Docker с запущенным движком и Python 3.10+. Стенд использует PostgreSQL 17 и pgvector 0.8.7 из образа `pgvector/pgvector:0.8.7-pg17-bookworm`.
+
+## 4. Быстрый старт
+
+```bash
+./run.sh
+```
+
+Скрипт запускает отдельный контейнер без опубликованных портов и останавливает его при выходе. Он печатает сводку и записывает планы и ID документов в `results/measurements.json`. GitHub Actions сохраняет этот файл как артефакт `measurements`.
+
+## 5. Использование
+
+Сначала сравните строки `rare,exact` и `rare,hnsw`. Столбец `returned` показывает размер выдачи, а `exact_hits` считает ID из точной десятки. Recall@10 равен `exact_hits / 10`. Затем сравните `strict` и `strict_limited`. В последнем режиме лимит дополнительного сканирования установлен в 50 посещаемых кортежей.
+
+Отдельно смотрите планы. Для режима `exact` проверяется отсутствие HNSW, для остальных режимов проверяется использование HNSW. На стенде режимы исполнения заданы намеренно, чтобы сравнить одинаковые условия поиска.
+
+## 6. Ограничения
+
+Синтетические векторы упорядочены по расстоянию от запроса. Коллекции размечены по ID, размеры и состав известны заранее. Стенд показывает потерю кандидатов при фильтрации. Производительность и recall для рабочих эмбеддингов требуют замеров на собственном корпусе.
+
+## 7. Лицензия
+
+[MIT](LICENSE).
+
+## 8. Полезные ссылки
+
+- [Статья на Хабре](https://habr.com/ru/companies/otus/articles/1114344/)
+- [Фильтрация в pgvector](https://github.com/pgvector/pgvector#filtering)
