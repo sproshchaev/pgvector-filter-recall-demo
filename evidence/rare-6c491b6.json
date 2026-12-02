@@ -1,0 +1,259 @@
+{
+  "run": "https://github.com/sproshchaev/pgvector-filter-recall-demo/actions/runs/46849283471/job/143349482724",
+  "measured_commit": "6c491b6c64c6b2596faa8b67501dc0410500478c",
+  "runner": "ubuntu-24.04",
+  "image": "pgvector/pgvector:0.8.7-pg17-bookworm",
+  "image_digest": "sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd",
+  "postgres": "17.12 (Debian 17.12-1.pgdg12+1)",
+  "pgvector": "0.8.7",
+  "index_options": {
+    "m": 16,
+    "ef_construction": 64
+  },
+  "k": 10,
+  "rows": [
+    {
+      "collection": "rare",
+      "eligible": 120,
+      "exact_hits": 10,
+      "ids": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900,
+        1000
+      ],
+      "mode": "exact",
+      "plan": {
+        "Actual Loops": 1,
+        "Actual Rows": 10,
+        "Async Capable": false,
+        "Node Type": "Limit",
+        "Parallel Aware": false,
+        "Plan Rows": 10,
+        "Plan Width": 12,
+        "Plans": [
+          {
+            "Actual Loops": 1,
+            "Actual Rows": 10,
+            "Async Capable": false,
+            "Node Type": "Sort",
+            "Parallel Aware": false,
+            "Parent Relationship": "Outer",
+            "Plan Rows": 120,
+            "Plan Width": 12,
+            "Plans": [
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 120,
+                "Alias": "documents",
+                "Async Capable": false,
+                "Filter": "(collection = 'rare'::text)",
+                "Node Type": "Seq Scan",
+                "Parallel Aware": false,
+                "Parent Relationship": "Outer",
+                "Plan Rows": 120,
+                "Plan Width": 12,
+                "Relation Name": "documents",
+                "Rows Removed by Filter": 11880,
+                "Startup Cost": 0,
+                "Total Cost": 239.3
+              }
+            ],
+            "Sort Key": [
+              "((embedding <-> '[0,0,0]'::vector))"
+            ],
+            "Sort Method": "top-N heapsort",
+            "Sort Space Type": "Memory",
+            "Sort Space Used": 25,
+            "Startup Cost": 241.89,
+            "Total Cost": 242.19
+          }
+        ],
+        "Startup Cost": 241.89,
+        "Total Cost": 241.92
+      },
+      "recall": 1,
+      "returned": 10,
+      "settings": {
+        "enable_indexscan": "off",
+        "enable_seqscan": "on",
+        "hnsw.ef_search": "40",
+        "hnsw.iterative_scan": "off",
+        "hnsw.max_scan_tuples": "20000",
+        "hnsw.scan_mem_multiplier": "1",
+        "max_parallel_workers_per_gather": "0",
+        "work_mem": "4MB"
+      }
+    },
+    {
+      "collection": "rare",
+      "eligible": 120,
+      "exact_hits": 0,
+      "ids": [],
+      "mode": "hnsw",
+      "plan": {
+        "Actual Loops": 1,
+        "Actual Rows": 0,
+        "Async Capable": false,
+        "Node Type": "Limit",
+        "Parallel Aware": false,
+        "Plan Rows": 10,
+        "Plan Width": 12,
+        "Plans": [
+          {
+            "Actual Loops": 1,
+            "Actual Rows": 0,
+            "Alias": "documents",
+            "Async Capable": false,
+            "Filter": "(collection = 'rare'::text)",
+            "Index Name": "documents_embedding_hnsw",
+            "Node Type": "Index Scan",
+            "Order By": "(embedding <-> '[0,0,0]'::vector)",
+            "Parallel Aware": false,
+            "Parent Relationship": "Outer",
+            "Plan Rows": 120,
+            "Plan Width": 12,
+            "Relation Name": "documents",
+            "Rows Removed by Filter": 40,
+            "Scan Direction": "Forward",
+            "Startup Cost": 91.01,
+            "Total Cost": 2468.3
+          }
+        ],
+        "Startup Cost": 91.01,
+        "Total Cost": 289.12
+      },
+      "recall": 0,
+      "returned": 0,
+      "settings": {
+        "enable_indexscan": "on",
+        "enable_seqscan": "off",
+        "hnsw.ef_search": "40",
+        "hnsw.iterative_scan": "off",
+        "hnsw.max_scan_tuples": "20000",
+        "hnsw.scan_mem_multiplier": "1",
+        "max_parallel_workers_per_gather": "0",
+        "work_mem": "4MB"
+      }
+    },
+    {
+      "collection": "rare",
+      "eligible": 120,
+      "exact_hits": 10,
+      "ids": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900,
+        1000
+      ],
+      "mode": "strict",
+      "plan": {
+        "Actual Loops": 1,
+        "Actual Rows": 10,
+        "Async Capable": false,
+        "Node Type": "Limit",
+        "Parallel Aware": false,
+        "Plan Rows": 10,
+        "Plan Width": 12,
+        "Plans": [
+          {
+            "Actual Loops": 1,
+            "Actual Rows": 10,
+            "Alias": "documents",
+            "Async Capable": false,
+            "Filter": "(collection = 'rare'::text)",
+            "Index Name": "documents_embedding_hnsw",
+            "Node Type": "Index Scan",
+            "Order By": "(embedding <-> '[0,0,0]'::vector)",
+            "Parallel Aware": false,
+            "Parent Relationship": "Outer",
+            "Plan Rows": 120,
+            "Plan Width": 12,
+            "Relation Name": "documents",
+            "Rows Removed by Filter": 990,
+            "Scan Direction": "Forward",
+            "Startup Cost": 91.01,
+            "Total Cost": 2468.3
+          }
+        ],
+        "Startup Cost": 91.01,
+        "Total Cost": 289.12
+      },
+      "recall": 1,
+      "returned": 10,
+      "settings": {
+        "enable_indexscan": "on",
+        "enable_seqscan": "off",
+        "hnsw.ef_search": "40",
+        "hnsw.iterative_scan": "strict_order",
+        "hnsw.max_scan_tuples": "20000",
+        "hnsw.scan_mem_multiplier": "1",
+        "max_parallel_workers_per_gather": "0",
+        "work_mem": "4MB"
+      }
+    },
+    {
+      "collection": "rare",
+      "eligible": 120,
+      "exact_hits": 0,
+      "ids": [],
+      "mode": "strict_limited",
+      "plan": {
+        "Actual Loops": 1,
+        "Actual Rows": 0,
+        "Async Capable": false,
+        "Node Type": "Limit",
+        "Parallel Aware": false,
+        "Plan Rows": 10,
+        "Plan Width": 12,
+        "Plans": [
+          {
+            "Actual Loops": 1,
+            "Actual Rows": 0,
+            "Alias": "documents",
+            "Async Capable": false,
+            "Filter": "(collection = 'rare'::text)",
+            "Index Name": "documents_embedding_hnsw",
+            "Node Type": "Index Scan",
+            "Order By": "(embedding <-> '[0,0,0]'::vector)",
+            "Parallel Aware": false,
+            "Parent Relationship": "Outer",
+            "Plan Rows": 120,
+            "Plan Width": 12,
+            "Relation Name": "documents",
+            "Rows Removed by Filter": 56,
+            "Scan Direction": "Forward",
+            "Startup Cost": 91.01,
+            "Total Cost": 2468.3
+          }
+        ],
+        "Startup Cost": 91.01,
+        "Total Cost": 289.12
+      },
+      "recall": 0,
+      "returned": 0,
+      "settings": {
+        "enable_indexscan": "on",
+        "enable_seqscan": "off",
+        "hnsw.ef_search": "40",
+        "hnsw.iterative_scan": "strict_order",
+        "hnsw.max_scan_tuples": "50",
+        "hnsw.scan_mem_multiplier": "1",
+        "max_parallel_workers_per_gather": "0",
+        "work_mem": "4MB"
+      }
+    }
+  ]
+}
