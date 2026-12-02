@@ -51,22 +51,30 @@ def measure(container, collection, mode):
         # Select the HNSW path for this comparison. The plan is checked below.
         settings += "SET LOCAL enable_seqscan = off;"
     output = query(container, f"""
+        LOAD 'vector';
         BEGIN READ ONLY;
         SET LOCAL hnsw.ef_search = 40;
         SET LOCAL max_parallel_workers_per_gather = 0;
         {settings}
+        SELECT jsonb_object_agg(name, current_setting(name))
+        FROM unnest(ARRAY[
+            'hnsw.ef_search', 'hnsw.iterative_scan', 'hnsw.max_scan_tuples',
+            'hnsw.scan_mem_multiplier', 'work_mem', 'enable_indexscan',
+            'enable_seqscan', 'max_parallel_workers_per_gather'
+        ]) AS settings(name);
         EXPLAIN (ANALYZE, FORMAT JSON, TIMING OFF, SUMMARY OFF) {select};
         SELECT 'ids:';
         {select};
         ROLLBACK;
     """)
-    plan_text, ids_text = output.split("\nids:\n", 1)
+    settings_text, measurements = output.split("\n", 1)
+    plan_text, ids_text = measurements.split("\nids:\n", 1)
     plan = json.loads(plan_text)[0]["Plan"]
     ids = [int(value) for value in ids_text.splitlines()]
     index_used = any(node.get("Index Name") == INDEX for node in plan_nodes(plan))
     if index_used != (mode != "exact") or plan["Actual Rows"] != len(ids):
         raise RuntimeError(f"Unexpected plan or result count for {collection}/{mode}")
-    return {"ids": ids, "plan": plan}
+    return {"ids": ids, "plan": plan, "settings": json.loads(settings_text)}
 
 
 def main(container):

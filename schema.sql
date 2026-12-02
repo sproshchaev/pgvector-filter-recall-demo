@@ -19,5 +19,6 @@ ORDER BY id;
 
 SET max_parallel_maintenance_workers = 0;
 CREATE INDEX documents_embedding_hnsw
-    ON documents USING hnsw (embedding vector_l2_ops);
+    ON documents USING hnsw (embedding vector_l2_ops)
+    WITH (m = 16, ef_construction = 64);
 ANALYZE documents;
